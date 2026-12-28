@@ -1,6 +1,6 @@
 {
   "input": "build/frontend.gds",
-  "sha256": "0aa245f72638697718e3d1296d5112e18ee27d1b0ce68de34396c18c5c589ca6",
+  "sha256": "7857d5f777ed742f76bf8490ec50424c89206fb8810319a8ea1bde05f9f38e6a",
   "extractor": "KLayout 0.30.14 LayoutToNetlist, polygons only",
   "probes": 13630,
   "root": "OMEGA_FRONTEND",

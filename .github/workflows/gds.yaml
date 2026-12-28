@@ -351,8 +351,160 @@ jobs:
           path: build/signoff/
           if-no-files-found: warn
 
+
+  model:
+    needs: [gds, electrical, route]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: IHP-GmbH/IHP-Open-PDK
+          ref: e73adb4045731ddec21634146d536380057f6a26
+          path: pdk
+          sparse-checkout: |
+            ihp-sg13cmos5l/libs.tech/parasitics/itf
+            ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-physical
+          path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-electrical
+          path: reports/electrical
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-route
+          path: build
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Use the actual 5L ITF stack, extracted device loads and routed SPEF
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==2.3.5 scipy==1.17.0 pyamg==5.4.1
+          export PDK_ROOT="$PWD/pdk" PDK_ELECTRICAL="$PWD/pdk/ihp-sg13cmos5l"
+          python electrical/field.py reports/assembled/geometry.json --output reports/electrical/field.json
+          python electrical/loads.py build/route.spef reports/electrical
+          python electrical/modal.py reports/assembled/geometry.json reports/electrical/field.json reports/electrical --characterization reports/electrical/characterization.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: omega5l-model
+          path: |
+            build/route.spef
+            reports/assembled/geometry.json
+            reports/assembled/gds/taps.csv
+            reports/electrical/cells.json
+            reports/electrical/characterization.json
+            reports/electrical/field.json
+            reports/electrical/modal.json
+            reports/electrical/edge_*.csv
+            reports/electrical/loads.csv
+            reports/electrical/loads.json
+          if-no-files-found: error
+
+  banks:
+    needs: model
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        banks: ['0 1 2', '3 4 5', '6 7 8', '9 10 11', '12 13 14', '15 16 17', '18 19 20']
+    steps:
+      - name: Install ngspice with OSDI
+        run: |
+          apt-get update -q
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev libllvm18 python3 python3-numpy ngspice
+          curl -fsSL --retry 4 -o /tmp/openvaf.tar.gz https://github.com/OpenVAF/OpenVAF-Reloaded/releases/download/v24.0.2mob/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz
+          echo 'b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110  /tmp/openvaf.tar.gz' | sha256sum -c -
+          tar -C /tmp -xzf /tmp/openvaf.tar.gz --strip-components=1
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: IHP-GmbH/IHP-Open-PDK
+          ref: e73adb4045731ddec21634146d536380057f6a26
+          path: pdk
+          sparse-checkout: |
+            ihp-sg13cmos5l/libs.tech/ngspice
+            ihp-sg13cmos5l/libs.tech/verilog-a
+            ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/spice
+            ihp-sg13g2/libs.tech/ngspice
+            ihp-sg13g2/libs.tech/verilog-a
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-model
+          path: .
+      - name: Simulate both captures on each actual extracted receiver and sampling FF
+        env:
+          BANKS: ${{ matrix.banks }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          export PDK_ELECTRICAL="$PWD/pdk/ihp-sg13cmos5l" OSDI_DIR="$PWD/build/osdi"
+          mkdir -p "$OSDI_DIR" build/results
+          for model in psp103 psp103_nqs; do
+            /tmp/bin/openvaf-r -D__NGSPICE__ -o "$OSDI_DIR/$model.osdi" "$PDK_ELECTRICAL/libs.tech/verilog-a/psp103/$model.va"
+          done
+          python3 electrical/banks.py --out build/results --banks $BANKS
+          python3 electrical/banks.py --review --out build/results --banks $BANKS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: omega5l-banks-${{ strategy.job-index }}
+          path: |
+            build/results/
+            build/banks/*.log
+          if-no-files-found: warn
+
+  bank-coverage:
+    needs: banks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-model
+          path: .
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: omega5l-banks-*
+          merge-multiple: true
+          path: build
+      - name: Independently re-evaluate all 21 bank waveform files
+        run: |
+          set -euo pipefail
+          python electrical/banks.py --out build/results --summary
+          cp build/results.json reports/electrical/bank-results.json
+          python - <<'PY2'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
+          files=sorted(Path("build/results").glob("bank*"))
+          assert len(files)==63, len(files)
+          with ZipFile("reports/electrical/bank-waveforms.zip","w",ZIP_DEFLATED) as z:
+              for f in files:
+                  zi=ZipInfo(f.name,date_time=(1980,1,1,0,0,0))
+                  z.writestr(zi,f.read_bytes(),compress_type=ZIP_DEFLATED)
+          PY2
+      - uses: actions/upload-artifact@v7
+        with:
+          name: omega5l-bank-evidence
+          path: reports/electrical/
+          if-no-files-found: error
+
   publish:
-    needs: [gds, precheck, signoff, electrical]
+    needs: [gds, precheck, signoff, electrical, bank-coverage]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
@@ -372,6 +524,10 @@ jobs:
         with:
           pattern: omega5l-signoff-*
           path: reports/signoff
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-bank-evidence
+          path: reports/electrical
       - name: Freeze verified engineering candidate in main (no new fabrication claim)
         run: |
           set -euo pipefail

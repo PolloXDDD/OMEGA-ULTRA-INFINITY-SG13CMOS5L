@@ -3,7 +3,7 @@
   "streams": [
     {
       "path": "build/frontend.gds",
-      "sha256": "0aa245f72638697718e3d1296d5112e18ee27d1b0ce68de34396c18c5c589ca6",
+      "sha256": "7857d5f777ed742f76bf8490ec50424c89206fb8810319a8ea1bde05f9f38e6a",
       "root": "OMEGA_FRONTEND",
       "standalone": true,
       "bbox_nm": [
@@ -12,7 +12,7 @@
           33800
         ],
         [
-          1281625,
+          1282825,
           673230
         ]
       ],
@@ -23,11 +23,11 @@
       "unique_Via3_intersections": 1000000,
       "feed_Via3": 16,
       "first_center_nm": [
-        762000,
+        763200,
         41895
       ],
       "last_center_nm": [
-        1281480,
+        1282680,
         671265
       ],
       "pitch_nm": [
@@ -38,7 +38,7 @@
       "cut_width_nm": 190,
       "missing": 0,
       "duplicates": 0,
-      "grid_sha256": "4f1ed93d3883360ee8a543c1ffd1e52c42140a47b61c796f1c44a78b11b7e7fc"
+      "grid_sha256": "d120a47c753ebf8bf7f8786e0a495c48e8b515d89f773ce814b43ff7d610e731"
     }
   ]
 }

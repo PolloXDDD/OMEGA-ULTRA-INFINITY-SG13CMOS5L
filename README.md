@@ -13,11 +13,13 @@
 
 ## Verified so far
 
+- The initial official M3 spacing check identified 84 narrow gaps near the bank-select landings. The grid was translated +1,200 nm along X, keeping its size and connectivity. Independent KLayout 210 nm M3 spacing check: zero pairs. The corrected official DRC is being rerun.
 - [Independent standalone front-end geometry](reports/frontend_geometry.json): all 1,000,000 intersections, no missing/duplicate joints.
+- [Process-specific common-mode capacitance study](reports/frontend_field.json): 3.886 pF substrate-only, 20.852 pF ideal lower reference, 34.593 pF with ideal lower and upper references at 10 nm resolution. No claim of extracted full-die capacitance.
 - [Standalone polygon connectivity](reports/frontend_connectivity.json): 1,000 distinct receiver outputs and both input transistor gates per detector connected, 1,000 antenna clamps; the grid is isolated from both rails. This check does **not** yet establish full-chip capture destinations, DRC, LVS or electrical signoff.
 - [All row destinations in the standalone front-end](reports/frontend_taps.csv), [actual standalone GDS.gz](reports/frontend.gds.gz) and [independent schematic CDL](reports/frontend.cdl). These are the analog-block verification inputs, not the top-level submission mask.
 
-The workflow synthesizes and routes the digital block again in SG13CMOS5L, assembles and independently inspects both real masks, runs the official Tiny Tapeout checks and strict IHP deck jobs. The full-chip GDS/LEF/CDL/OAS and exact evidence are generated from this source and only published by the verified CI release job. The first run is pending, not fabricated silicon.
+The workflow synthesizes and routes the digital block again in SG13CMOS5L, assembles and independently inspects both real masks, runs the official Tiny Tapeout checks and strict IHP deck jobs. The new process-specific ITF field solver and modal RC model, 5L extracted-device PSP characterization, SPEF loads, and all 21 routed-bank transient simulations are also required before the verified engineering candidate is materialized. The full-chip GDS/LEF/CDL/OAS and exact evidence are generated from this source and only published by the verified CI release job. The first run is pending, not fabricated silicon.
 
 [Official Tiny Tapeout GDS viewer (after deployment)](https://polloxddd.github.io/OMEGA-ULTRA-INFINITY-SG13CMOS5L/) · [Digital protocol](docs/PROTOCOL.md) · [Reproduction guide](docs/REPRODUCE.md) · [TT IHP analog template](https://github.com/TinyTapeout/ttihp-analog-template) · [IHP PDK](https://github.com/IHP-GmbH/IHP-Open-PDK)
 
