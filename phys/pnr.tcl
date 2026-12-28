@@ -34,7 +34,11 @@ read_sdc config/core.sdc
 set_dont_use {sg13cmos5l_lgcp_1 sg13cmos5l_sighold sg13cmos5l_slgcp_1 sg13cmos5l_sdfbbp_1 sg13cmos5l_dfrbp_2}
 set_wire_rc -signal -layer Metal3
 set_wire_rc -clock -layer Metal4
-set_routing_layers -signal Metal2-Metal4 -clock Metal2-Metal4
+# CMOS5L has only two horizontal thin-metal layers. Let OpenROAD use legal
+# Metal1 signal tracks as well as Metal3; the rail and cell obstructions remain
+# in the routed database. Keep clocks off Metal1 and reserve routing capacity.
+set_routing_layers -signal Metal1-Metal4 -clock Metal2-Metal4
+set_global_routing_layer_adjustment Metal1-Metal1 0.15
 set_global_routing_layer_adjustment Metal2-Metal4 0.10
 if {$phase=="place"} {
     set_max_fanout 7 [current_design]
@@ -67,7 +71,7 @@ if {$phase=="place"} {
     write_def build/cts.def
 } elseif {$phase=="route"} {
     set_propagated_clock [all_clocks]
-    global_route -guide_file build/core.guide -congestion_iterations 60 -congestion_report_file build/congestion.rpt -verbose
+    global_route -guide_file build/core.guide -congestion_iterations 120 -congestion_report_file build/congestion.rpt -verbose
     estimate_parasitics -global_routing
     # External ports have explicit antenna diodes. Check the complete macro with the PDK antenna deck.
     global_connect
