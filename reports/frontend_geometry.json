@@ -1,0 +1,44 @@
+{
+  "reader": "1.0.3",
+  "streams": [
+    {
+      "path": "build/frontend.gds",
+      "sha256": "0aa245f72638697718e3d1296d5112e18ee27d1b0ce68de34396c18c5c589ca6",
+      "root": "OMEGA_FRONTEND",
+      "standalone": true,
+      "bbox_nm": [
+        [
+          717120,
+          33800
+        ],
+        [
+          1281625,
+          673230
+        ]
+      ],
+      "cell_count": 16,
+      "pdk": "ihp-sg13cmos5l",
+      "rows_M3": 1000,
+      "columns_M4": 1000,
+      "unique_Via3_intersections": 1000000,
+      "feed_Via3": 16,
+      "first_center_nm": [
+        762000,
+        41895
+      ],
+      "last_center_nm": [
+        1281480,
+        671265
+      ],
+      "pitch_nm": [
+        520,
+        630
+      ],
+      "metal_width_nm": 290,
+      "cut_width_nm": 190,
+      "missing": 0,
+      "duplicates": 0,
+      "grid_sha256": "4f1ed93d3883360ee8a543c1ffd1e52c42140a47b61c796f1c44a78b11b7e7fc"
+    }
+  ]
+}
