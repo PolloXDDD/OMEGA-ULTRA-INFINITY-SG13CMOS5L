@@ -5,7 +5,8 @@ read_verilog -sv rtl/omega_core.v
 hierarchy -check -top omega_core
 synth -top omega_core -noabc -flatten
 dfflibmap -liberty $lib
-abc -D 5000 -liberty $lib -dont_use sg13cmos5l_sighold -dont_use sg13cmos5l_lgcp_1 -dont_use sg13cmos5l_slgcp_1
+# 100 ns mapper budget is conservative for the specified 1 MHz clock.
+abc -D 100000 -liberty $lib -dont_use sg13cmos5l_sighold -dont_use sg13cmos5l_lgcp_1 -dont_use sg13cmos5l_slgcp_1
 hilomap -hicell sg13cmos5l_tiehi L_HI -locell sg13cmos5l_tielo L_LO
 splitnets
 opt_clean -purge

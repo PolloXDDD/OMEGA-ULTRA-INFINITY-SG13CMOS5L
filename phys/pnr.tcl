@@ -38,13 +38,20 @@ set_wire_rc -clock -layer Metal4
 # Metal1 signal tracks as well as Metal3; the rail and cell obstructions remain
 # in the routed database. Keep clocks off Metal1 and reserve routing capacity.
 set_routing_layers -signal Metal1-Metal4 -clock Metal2-Metal4
-set_global_routing_layer_adjustment Metal1-Metal1 0.15
-set_global_routing_layer_adjustment Metal2-Metal4 0.10
+# The previous zero-overflow global route left M4 only 9% utilized while
+# detailed routing required thousands of M2/M3 repairs. Reserve more local
+# access capacity on M1–M3 and let GRT use the available upper thin metal.
+set_global_routing_layer_adjustment Metal1-Metal1 0.25
+set_global_routing_layer_adjustment Metal2-Metal2 0.40
+set_global_routing_layer_adjustment Metal3-Metal3 0.20
+set_global_routing_layer_adjustment Metal4-Metal4 0.00
 if {$phase=="place"} {
-    set_max_fanout 7 [current_design]
-    global_placement -density 0.85 -routability_driven -disable_timing_driven -pad_left 1 -pad_right 0
+    set_max_fanout 8 [current_design]
+    global_placement -density 0.80 -routability_driven -routability_use_grt -disable_timing_driven -pad_left 1 -pad_right 0
     estimate_parasitics -placement
     repair_design -cap_margin 10 -slew_margin 10 -max_wire_length 600
+    # Re-spread after inserting repair buffers, before building the clock tree.
+    global_placement -incremental -density 0.87 -routability_driven -routability_use_grt -disable_timing_driven -pad_left 1 -pad_right 0
     set_placement_padding -global -left 1 -right 0
     detailed_placement
     check_placement -verbose
@@ -78,7 +85,7 @@ if {$phase=="place"} {
     check_placement
     write_db build/grt.odb
     write_def build/grt.def
-    detailed_route -output_drc build/drt.rpt -output_maze build/maze.log -drc_report_iter_step 1 -droute_end_iter 64 -verbose 1
+    detailed_route -bottom_routing_layer Metal1 -top_routing_layer Metal4 -output_drc build/drt.rpt -output_maze build/maze.log -drc_report_iter_step 1 -droute_end_iter 64 -verbose 1
     check_antennas -report_file build/antennas.rpt
     write_db build/drt.odb
     filler_placement {sg13cmos5l_fill_8 sg13cmos5l_fill_4 sg13cmos5l_fill_2 sg13cmos5l_fill_1}

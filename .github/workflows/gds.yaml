@@ -118,7 +118,7 @@ jobs:
     needs: synthesize
     runs-on: ubuntu-24.04
     container: ubuntu:22.04
-    timeout-minutes: 300
+    timeout-minutes: 355
     steps:
       - name: Install pinned OpenROAD
         run: |
@@ -143,16 +143,22 @@ jobs:
         with:
           name: omega5l-mapped
           path: build
-      - name: Place, CTS, route and extract from scratch (only Metal1–Metal4)
+      - name: Place and build clock tree from scratch
         shell: bash
         run: |
           set -euo pipefail
           export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
           sha256sum -c build/mapped.sha256
           THREADS=1 bash phys/run_pnr.sh place cts
+      - name: Detailed routing and extraction (only Metal1–Metal4)
+        timeout-minutes: 335
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
           THREADS=4 bash phys/run_pnr.sh route extract
           grep 'Number of violations =' build/route.log | tail -1 | grep -F 'violations = 0.'
           test ! -s build/drt.rpt
+          if grep -E '(^|[[:space:]])(TopMetal1|TopVia1)([[:space:]]|$)' build/route.def; then echo 'Reserved layers in digital route'; exit 1; fi
           (cd build && sha256sum core.v route.def route.v route.odb route.spef >route.outputs)
       - uses: actions/upload-artifact@v7
         if: always()
@@ -162,10 +168,15 @@ jobs:
             build/core.v
             build/route.*
             build/cts.odb
+            build/grt.odb
+            build/grt.def
+            build/core.guide
+            build/congestion.rpt
             build/place.log
             build/cts.log
             build/extract.log
-            build/drt.rpt
+            build/drt.rpt*
+            build/maze.log
             build/antennas.rpt
           if-no-files-found: error
 

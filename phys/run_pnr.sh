@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 for phase in "$@"; do
-    PHASE="$phase" openroad -no_init -exit -threads "${THREADS:-4}" phys/pnr.tcl >build/"$phase".log 2>&1 || { tail -28 build/"$phase".log; exit 1; }
-    tail -14 build/"$phase".log
+    echo "::group::OpenROAD $phase ($(date -u +%FT%TZ))"
+    PHASE="$phase" stdbuf -oL -eL openroad -no_init -exit -threads "${THREADS:-4}" phys/pnr.tcl 2>&1 | tee build/"$phase".log
+    echo "::endgroup::"
 done
