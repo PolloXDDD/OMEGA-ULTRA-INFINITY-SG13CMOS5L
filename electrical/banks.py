@@ -124,10 +124,10 @@ def deck(db,bank):
     extra=' '.join(f'v(d{r}) v(q{r})' for r in meta['rows'])
     # Both captures use the minimum wait setting at 1 MHz. Return the
     # baseline and remove the enable 150 ps after each sampling clock.
-    deck=f"""* OMEGA SG13CMOS5L bank {bank} at 125 C, slow MOS, maximum grid RC
+    deck=f"""* OMEGA SG13CMOS5L bank {bank} at 125 C, slow MOS, nominal diode, maximum grid RC
 .temp 125
 .lib @PDK_ELECTRICAL@/libs.tech/ngspice/models/cornerMOSlv.lib mos_ss
-.lib @PDK_ELECTRICAL@/libs.tech/ngspice/models/cornerDIO.lib dio_ss
+.lib @PDK_ELECTRICAL@/libs.tech/ngspice/models/cornerDIO.lib dio_tt
 .include @PDK_ELECTRICAL@/libs.ref/sg13cmos5l_stdcell/spice/sg13cmos5l_stdcell.spice
 Vdd vdd 0 1.08
 Vtx vdd txrail 0
@@ -251,7 +251,7 @@ def summarize(results):
     assert [r for k in results for r in k['rows']]==list(range(1000))
     core=json.loads((DATA/'modal.json').read_text())
     return dict(layout_sha256=core['layout_sha256'],spef_sha256=json.loads((DATA/'loads.json').read_text())['spef_sha256'],
-        method='21 independent slow-corner PSP runs at 1.08 V, 125 C, 1 MHz. High and low test pulses. All selected receivers and FFs explicit. Common grid. Between selected routes use mutual SPEF capacitances. Outside the bank double coupling to ground. Disabled RX outputs grouped at 40 fF. Ideal rails and common clock. No process variation or package model.',
+        method='21 independent slow-MOS/nominal-diode PSP runs at 1.08 V, 125 C, 1 MHz (the official 5L diode library supplies only dio_tt). High and low test pulses. All selected receivers and FFs explicit. Common grid. Between selected routes use mutual SPEF capacitances. Outside the bank double coupling to ground. Disabled RX outputs grouped at 40 fF. Ideal rails and common clock. No process variation or package model.',
         archive='One row per signal in the float32 values matrix. Time vector in seconds, float64. See wrdata in each deck for the exact signal order.',
         banks=len(results),channels=1000,captures=sum(b['captures'] for b in results),max_transition_ns=LIMIT,
         max_slew_ns=max(b['max_slew_ns'] for b in results),
