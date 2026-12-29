@@ -116,6 +116,9 @@ jobs:
 
   route:
     needs: synthesize
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-24.04
     container: ubuntu:22.04
     timeout-minutes: 355
@@ -131,6 +134,8 @@ jobs:
           apt-get install -y --no-install-recommends /tmp/openroad.deb
           LD_LIBRARY_PATH=/opt/or-tools/lib openroad -version
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/checkout@v7
         with:
           repository: IHP-GmbH/IHP-Open-PDK
@@ -139,27 +144,74 @@ jobs:
           sparse-checkout: |
             ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell
             ihp-sg13cmos5l/libs.tech/librelane
+            ihp-sg13g2/libs.tech/librelane/openrcx
       - uses: actions/download-artifact@v8
         with:
           name: omega5l-mapped
           path: build
-      - name: Place and build clock tree from scratch
-        shell: bash
+      - name: Validate the official RCX model and route provenance
+        id: route_source
         run: |
           set -euo pipefail
-          export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
           sha256sum -c build/mapped.sha256
-          THREADS=1 bash phys/run_pnr.sh place cts
-      - name: Detailed routing and extraction (only Metal1–Metal4)
-        timeout-minutes: 335
+          # CMOS5L's official OpenRCX file is a symlink to the shared IHP model.
+          printf '%s  %s\n' ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905 pdk/ihp-sg13cmos5l/libs.tech/librelane/IHP_rcx_patterns.rules | sha256sum -c -
+          source=33659c65aa8c38c903ab1d6d1c0e11230ce67d45
+          # Reuse only the exact zero-DRT route, never when design inputs change.
+          if git cat-file -e "$source^{commit}" && git diff --quiet "$source" HEAD -- . ':(exclude).github/workflows/gds.yaml' ':(exclude)README.md'; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reuse=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download the exact proven zero-DRT route from run 52424742375
+        if: steps.route_source.outputs.reuse == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: '18109330021'
+          run-id: '52424742375'
+          github-token: ${{ github.token }}
+          path: recovered
+          digest-mismatch: error
+      - name: Verify recovered physical files and independent synthesis
+        if: steps.route_source.outputs.reuse == 'true'
+        run: |
+          set -euo pipefail
+          cd recovered
+          sha256sum -c <<'SHA256'
+          be27bd670cd2e1c4af65ef000d5a2351e3ef2a8ea4bb6401c81c1887ba75083e  core.v
+          86ee8cb4bf35f243687ebc167ce8f88c189998c4ef1fb88518a493bdc9772ea4  route.def
+          7cde00f03a445b42e4e0d3880cc682d307f7524b24269fb4aed35102ade14429  route.v
+          d97dd28d84c3d7923f41735c84eb76d78f214c7b8623d82c5f22173bf276fb1f  route.cdl
+          cb9c3850388bbe970b0ec7cc24a489071218200e4498237bac8ccff1e5e9b101  route.odb
+          e9aace04531b8b7098d343802410e2fe1ec6814f174d5462165ff0fd7157894a  route.log
+          SHA256
+          cmp core.v ../build/core.v
+          test -f drt.rpt && test ! -s drt.rpt
+          grep 'Number of violations =' route.log | tail -1 | grep -F 'violations = 0.'
+          cp route.def route.v route.cdl route.odb route.log drt.rpt antennas.rpt cts.odb grt.odb grt.def core.guide congestion.rpt place.log cts.log ../build/
+          cp drt.rpt-*.rpt ../build/
+      - name: Place and build clock tree from scratch
+        if: steps.route_source.outputs.reuse != 'true'
         run: |
           set -euo pipefail
           export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
-          THREADS=4 bash phys/run_pnr.sh route extract
+          THREADS=1 bash phys/run_pnr.sh place cts
+      - name: Detailed routing from scratch (only Metal1–Metal4)
+        if: steps.route_source.outputs.reuse != 'true'
+        timeout-minutes: 325
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
+          THREADS=4 bash phys/run_pnr.sh route
+      - name: Extract actual routed RC and verify physical route
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH=/opt/or-tools/lib PDK_ROOT="$PWD/pdk"
           grep 'Number of violations =' build/route.log | tail -1 | grep -F 'violations = 0.'
-          test ! -s build/drt.rpt
+          test -f build/drt.rpt && test ! -s build/drt.rpt
           if grep -E '(^|[[:space:]])(TopMetal1|TopVia1)([[:space:]]|$)' build/route.def; then echo 'Reserved layers in digital route'; exit 1; fi
-          (cd build && sha256sum core.v route.def route.v route.odb route.spef >route.outputs)
+          THREADS=4 bash phys/run_pnr.sh extract
+          (cd build && sha256sum core.v route.def route.v route.cdl route.odb route.spef >route.outputs)
       - uses: actions/upload-artifact@v7
         if: always()
         with:
