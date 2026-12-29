@@ -116,7 +116,15 @@ def network(db,bank):
         external_coupling_fF=sum(outside.values()),max_all_opposing_fF=max(envelopes.values()),
         row_max_all_opposing=max(envelopes,key=envelopes.get))
 
-def deck(db,bank):
+# Numerical-only alternatives. Device cards, stimulus, extracted R/C, limits
+# and all capture checks are identical across attempts.
+SOLVERS=(('sparse','8n'),('sparse','2n'),('sparse','0.5n'),('klu','8n'))
+NUMERICAL=re.compile(r'(?i)timestep too small|convergence problem|singular matrix|no convergence')
+FATAL=re.compile(r'(?i)fatal|error|unknown model|timestep too small|simulation interrupted|simulation\(s\) aborted')
+
+def deck(db,bank,solver=SOLVERS[0]):
+    assert solver in SOLVERS
+    matrix,step=solver
     lines,meta=network(db,bank)
     mode=json.loads((DATA/'modal.json').read_text())['cases'][4]
     assert mode['corner']=='max' and mode['screen']=='both'
@@ -149,8 +157,8 @@ Coff off 0 {40*n}f
     for j in range(6):
         deck+=f'Xsel{j} en{j} ben rxrail 0 sg13cmos5l_buf_2\nCsel{j} en{j} 0 4f\n'
     deck+='\n'.join(lines)+f"""
-.options method=gear maxord=2 reltol=0.0005 abstol=1p vntol=1u chgtol=1f itl4=100
-.tran .05n 6160n 0 8n
+.options {matrix} method=gear maxord=2 reltol=0.0005 abstol=1p vntol=1u chgtol=1f itl4=100
+.tran .05n 6160n 0 {step}
 .control
 pre_osdi @OSDI_DIR@/psp103.osdi
 pre_osdi @OSDI_DIR@/psp103_nqs.osdi
@@ -211,32 +219,52 @@ def analyze(binary,meta):
         supply_model=rails,channels=results)
 
 def run(db,bank,out,review):
-    text,meta=deck(db,bank)
     tag=f'bank{bank:02d}'
     deckfile=out/(tag+'.cir.in')
     datafile=out/(tag+'.npz')
     result=out/(tag+'.json')
     if review:
+        prior=json.loads(result.read_text())
+        solver=tuple(prior['solver'])
+        assert solver in SOLVERS
+        text,meta=deck(db,bank,solver)
         assert deckfile.read_text()==text
         binary=datafile.read_bytes()
     else:
+        version=subprocess.check_output(['ngspice','-v'],text=True,stderr=subprocess.STDOUT)
+        assert 'ngspice-47 ' in version,version
         WORK.mkdir(exist_ok=True,parents=True)
         out.mkdir(exist_ok=True,parents=True)
-        actual=text.replace('@PDK_ELECTRICAL@',str(Path(os.environ['PDK_ELECTRICAL']).resolve())).replace('@OSDI_DIR@',str(Path(os.environ['OSDI_DIR']).resolve()))
-        (WORK/(tag+'.cir')).write_text(actual)
         path=WORK/(tag+'.dat')
-        path.unlink(missing_ok=True)
-        log=WORK/(tag+'.log')
-        with log.open('w') as stream:
-            subprocess.run(['ngspice','-b','-n',tag+'.cir'],cwd=WORK,stdout=stream,stderr=subprocess.STDOUT,
-                           check=True,timeout=3600,env={**os.environ,'OMP_NUM_THREADS':'1'})
-        assert not re.search('(?i)fatal|error|unknown model|timestep too small|simulation interrupted',log.read_text())
-        binary=compress(np.loadtxt(path,skiprows=1))
+        for attempt,solver in enumerate(SOLVERS):
+            text,meta=deck(db,bank,solver)
+            actual=text.replace('@PDK_ELECTRICAL@',str(Path(os.environ['PDK_ELECTRICAL']).resolve())).replace('@OSDI_DIR@',str(Path(os.environ['OSDI_DIR']).resolve()))
+            (WORK/(tag+'.cir')).write_text(actual)
+            path.unlink(missing_ok=True)
+            log=WORK/(f'{tag}-try{attempt}-{solver[0]}-{solver[1]}.log')
+            try:
+                with log.open('w') as stream:
+                    proc=subprocess.run(['ngspice','-b','-n',tag+'.cir'],cwd=WORK,stdout=stream,stderr=subprocess.STDOUT,
+                                       check=False,timeout=900,env={**os.environ,'OMP_NUM_THREADS':'1'})
+            except subprocess.TimeoutExpired:
+                print(tag,solver,'numerical solver timeout',flush=True)
+                continue
+            logtext=log.read_text()
+            if NUMERICAL.search(logtext) and (proc.returncode or FATAL.search(logtext) or not path.exists()):
+                print(tag,solver,'numerical convergence failure; retry with unchanged circuit',flush=True)
+                continue
+            if proc.returncode or FATAL.search(logtext) or not path.exists():
+                raise RuntimeError(f'{tag}: simulator failed; see {log}')
+            # Every physical, slew and sampling assertion must pass. Never retry
+            # or relax a failed electrical-result check.
+            binary=compress(np.loadtxt(path,skiprows=1))
+            break
+        else:
+            raise RuntimeError(f'{tag}: no allowed numerical variant converged')
         deckfile.write_text(text)
         datafile.write_bytes(binary)
-    info=dict(**meta,deck_sha256=digest(text.encode()),trace_sha256=digest(binary),**analyze(binary,meta))
+    info=dict(**meta,solver=list(solver),simulator='ngspice-47',deck_sha256=digest(text.encode()),trace_sha256=digest(binary),**analyze(binary,meta))
     if review:
-        prior=json.loads(result.read_text())
         for key in prior:
             if key=='supply_model':
                 for rail,metrics in prior[key].items():
@@ -244,20 +272,20 @@ def run(db,bank,out,review):
                         assert abs(x-info[key][rail][name])<1e-9
             else:assert info[key]==prior[key],(bank,key)
     else:result.write_text(json.dumps(info,indent=2)+'\n')
-    print(tag,info['captures'],'captures, max D slew',round(info['max_slew_ns'],5),'ns',flush=True)
+    print(tag,info['captures'],'captures, max D slew',round(info['max_slew_ns'],5),'ns, solver',solver,flush=True)
     return info
 
 def summarize(results):
     assert [r for k in results for r in k['rows']]==list(range(1000))
     core=json.loads((DATA/'modal.json').read_text())
     return dict(layout_sha256=core['layout_sha256'],spef_sha256=json.loads((DATA/'loads.json').read_text())['spef_sha256'],
-        method='21 independent slow-MOS/nominal-diode PSP runs at 1.08 V, 125 C, 1 MHz (the official 5L diode library supplies only dio_tt). High and low test pulses. All selected receivers and FFs explicit. Common grid. Between selected routes use mutual SPEF capacitances. Outside the bank double coupling to ground. Disabled RX outputs grouped at 40 fF. Ideal rails and common clock. No process variation or package model.',
+        method='21 independent ngspice-47 slow-MOS/nominal-diode PSP runs at 1.08 V, 125 C, 1 MHz (the official 5L diode library supplies only dio_tt). Numerical-only convergence retries use unchanged circuit and tolerances; per-bank solver and step are recorded. High and low test pulses. All selected receivers and FFs explicit. Common grid. Between selected routes use mutual SPEF capacitances. Outside the bank double coupling to ground. Disabled RX outputs grouped at 40 fF. Ideal rails and common clock. No process variation or package model.',
         archive='One row per signal in the float32 values matrix. Time vector in seconds, float64. See wrdata in each deck for the exact signal order.',
         banks=len(results),channels=1000,captures=sum(b['captures'] for b in results),max_transition_ns=LIMIT,
         max_slew_ns=max(b['max_slew_ns'] for b in results),
         min_settled_before_clock_ns=min(b['min_settled_before_clock_ns'] for b in results),
         max_all_opposing_fF=max(b['max_all_opposing_fF'] for b in results),
-        per_bank=[{k:b[k] for k in ('bank','captures','driver_pairs','max_slew_ns','min_settled_before_clock_ns','deck_sha256','trace_sha256')} for b in results])
+        per_bank=[{k:b[k] for k in ('bank','captures','solver','simulator','driver_pairs','max_slew_ns','min_settled_before_clock_ns','deck_sha256','trace_sha256')} for b in results])
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)

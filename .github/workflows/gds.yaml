@@ -504,6 +504,12 @@ jobs:
           curl -fsSL --retry 4 -o /tmp/openvaf.tar.gz https://github.com/OpenVAF/OpenVAF-Reloaded/releases/download/v24.0.2mob/openvaf-r-v24.0.2mob-linux-x86_64.tar.gz
           echo 'b12b7b1726d103e18c2588c3a1f91f8475cf03df8a3bde14d919797d221e3110  /tmp/openvaf.tar.gz' | sha256sum -c -
           tar -C /tmp -xzf /tmp/openvaf.tar.gz --strip-components=1
+          # The 44.2 transient solver stopped at a sub-attosecond step on four
+          # unchanged PSP banks. Use the pinned Debian 13 ngspice-47 backport.
+          curl -fsSL --retry 4 -o /tmp/ngspice47.deb 'https://deb.debian.org/debian/pool/main/n/ngspice/ngspice_47+ds-1~bpo13+1_amd64.deb'
+          echo '400d2ebaefc1dcaaaf9693ac4731535d910fa2c0544552736970aa9ebaad760b  /tmp/ngspice47.deb' | sha256sum -c -
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends /tmp/ngspice47.deb
+          ngspice -v | grep -F ngspice-47
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
