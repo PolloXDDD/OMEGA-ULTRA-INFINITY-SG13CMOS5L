@@ -1,0 +1,29 @@
+name: USB DIMACS host simulation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'host/**'
+      - 'rtl/omega_core.v'
+      - 'sim/link.sv'
+      - '.github/workflows/host-usb.yaml'
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -q && sudo apt-get install -y iverilog
+      - run: |
+          mkdir -p build
+          iverilog -g2012 -s link_test -o build/usb_link.vvp sim/link.sv rtl/omega_core.v
+          python host/test_dimacs.py build/usb_link.vvp --output build/usb_dimacs_results.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: usb-dimacs-rtl-results
+          path: build/usb_dimacs_results.json
