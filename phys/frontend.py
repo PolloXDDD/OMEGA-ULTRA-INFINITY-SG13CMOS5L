@@ -42,7 +42,7 @@ def write(c,path):
     opt.oasis_compression_level=0
     c.layout().write(str(path),opt)
 
-def make_frontend(ly):
+def make_frontend(ly, unbridged_rail_y=None):
     """The matrix and both banks are real conductive layers below the final top."""
     assert abs(ly.dbu-.001)<1e-12
     std=lambda cell:ly.cell('sg13cmos5l_'+cell)
@@ -164,7 +164,11 @@ def make_frontend(ly):
     # rails inside this block. The rails abut the core at every powered row.
     for r in range(170):
         yy=BIAS_Y+r*PITCH
-        box(front,M1,EDGE-2880,yy-220,RAIL,yy+220)
+        # A single assembled-layout ECO omits the cross-boundary bridge
+        # where the checked digital M1 sense route occupies the margin.
+        # Both sides still have independent connections to their same-net PDNs.
+        start=EDGE if yy==unbridged_rail_y else EDGE-2880
+        box(front,M1,start,yy-220,RAIL,yy+220)
         xx=VDD_X if r%2 else VSS_X
         for ofs in (-240,240):
             via(front,V1,xx+ofs,yy)

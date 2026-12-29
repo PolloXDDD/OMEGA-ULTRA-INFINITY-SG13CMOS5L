@@ -92,7 +92,10 @@ def assemble(path,layout,powers):
         assert not cell.is_empty(), cell.name
         assert re.fullmatch(r'[A-Za-z0-9_$-]{1,32}',cell.name),cell.name
     assert layout.cell('sg13cmos5l_dfrbpq_1').shapes(layout.layer(5,0)).size()>0
-    front=make_frontend(layout)
+    # Physical ECO: the recovered M1 sense_n[25] wire ends at x=718560,
+    # y=56700. Do not extend this one VGND row into the digital routing
+    # margin. The remaining 169 bridges and both rail buses stay intact.
+    front=make_frontend(layout,unbridged_rail_y=56700)
     inst(top,front)
     # The TT SG13CMOS5L assembly flow treats an absent Activ:nofill as a
     # full-macro keepout. Protect all devices while leaving the passive

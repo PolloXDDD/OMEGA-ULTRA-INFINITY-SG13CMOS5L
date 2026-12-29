@@ -134,8 +134,6 @@ jobs:
           apt-get install -y --no-install-recommends /tmp/openroad.deb
           LD_LIBRARY_PATH=/opt/or-tools/lib openroad -version
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: actions/checkout@v7
         with:
           repository: IHP-GmbH/IHP-Open-PDK
@@ -156,9 +154,20 @@ jobs:
           sha256sum -c build/mapped.sha256
           # CMOS5L's official OpenRCX file is a symlink to the shared IHP model.
           printf '%s  %s\n' ffda02d57a6ecb39b02268be9511d89ef072911f17bd2dcd095f3f3cbeb5a905 pdk/ihp-sg13cmos5l/libs.tech/librelane/IHP_rcx_patterns.rules | sha256sum -c -
-          source=33659c65aa8c38c903ab1d6d1c0e11230ce67d45
-          # Reuse only the exact zero-DRT route, never when design inputs change.
-          if git cat-file -e "$source^{commit}" && git diff --quiet "$source" HEAD -- . ':(exclude).github/workflows/gds.yaml' ':(exclude)README.md'; then
+          # Bind reuse to every direct digital route input, not history depth.
+          # A fresh synthesis and pin map must match the original build, and
+          # the PNR Tcl, repair procedures and SDC may not have changed.
+          if sha256sum -c <<'ROUTE_INPUTS'
+          be27bd670cd2e1c4af65ef000d5a2351e3ef2a8ea4bb6401c81c1887ba75083e  build/core.v
+          b19d4eacee9e7607f3a632ddec3f1e03adddb9a5e75f094c0b6669869e8854da  build/protected.v
+          8767b08c84051856bdabef13654af6e49a9bef5947891dab93b3016d9c3dd937  build/pins.tcl
+          b788ef41a7e27ab2afbaa19e735f11355ca356c5c03c49973ae291f65b4b5ad1  phys/pnr.tcl
+          7fa8be00bea7f1045856a51572eb42d9eba1fae91fc1a7e578b576fee9891039  phys/run_pnr.sh
+          cb3d76bf4b50fc89a3f1ed9063673ef89bc19a14856e21c4115d2580412bfe24  phys/protect.tcl
+          5e5ddcd3fa6d52086ea8392a300aaf96a49a756409b7ed0fcc24ae9b79cc99e9  phys/synth.tcl
+          546b71046ce68c8267f4619060fd7dd1f193470facedecc8d5d9a8bf9b3ff5a4  config/core.sdc
+          ROUTE_INPUTS
+          then
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           else
             echo "reuse=false" >> "$GITHUB_OUTPUT"
@@ -386,7 +395,9 @@ jobs:
           repository: IHP-GmbH/IHP-Open-PDK
           ref: e73adb4045731ddec21634146d536380057f6a26
           path: pdk
-          sparse-checkout: ihp-sg13cmos5l/libs.tech/klayout
+          sparse-checkout: |
+            ihp-sg13cmos5l/libs.tech/klayout
+            ihp-sg13g2/libs.tech/klayout
       - uses: actions/download-artifact@v8
         with:
           name: omega5l-physical
