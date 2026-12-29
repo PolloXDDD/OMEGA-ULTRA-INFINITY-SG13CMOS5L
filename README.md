@@ -1,4 +1,4 @@
-[![gds](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/gds.yaml) [![docs](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/docs.yaml)
+[![Verified GDS](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/materialize-verified.yaml/badge.svg?branch=main)](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/runs/52451841958) [![docs](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/workflows/docs.yaml)
 
 # OMEGA ULTRA INFINITY — SG13CMOS5L
 
