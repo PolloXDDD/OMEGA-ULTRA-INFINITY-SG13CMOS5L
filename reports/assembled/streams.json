@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "path": "gds/tt_um_polloxddd_omega_cmos5l.gds",
+      "sha256": "4809ef360c5fe0e65f9d5c4b601a6f7200e8ebff7d0f1902df1346d84d3250bd"
+    },
+    {
+      "path": "oasis/tt_um_polloxddd_omega_cmos5l.oas",
+      "sha256": "bdc025d0fad1c439b71cdf146bdfbd180410bdb98e7c5e06c9e211068af8e930"
+    }
+  ],
+  "tool": "KLayout LayoutDiff 0.30.14",
+  "top": "tt_um_polloxddd_omega_cmos5l",
+  "cells": 73,
+  "tolerance_nm": 0,
+  "identical": true,
+  "comparison": "All referenced cells by name, coordinates, shapes, references and texts. Ignore layer names and text presentation. Expand arrays and compare paths/boxes as polygons."
+}

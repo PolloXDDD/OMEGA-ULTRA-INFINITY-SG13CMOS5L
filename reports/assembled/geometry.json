@@ -1,0 +1,83 @@
+{
+  "reader": "1.0.3",
+  "streams": [
+    {
+      "path": "gds/tt_um_polloxddd_omega_cmos5l.gds",
+      "sha256": "4809ef360c5fe0e65f9d5c4b601a6f7200e8ebff7d0f1902df1346d84d3250bd",
+      "root": "tt_um_polloxddd_omega_cmos5l",
+      "standalone": false,
+      "bbox_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          1289280,
+          710640
+        ]
+      ],
+      "cell_count": 73,
+      "pdk": "ihp-sg13cmos5l",
+      "rows_M3": 1000,
+      "columns_M4": 1000,
+      "unique_Via3_intersections": 1000000,
+      "feed_Via3": 16,
+      "first_center_nm": [
+        763200,
+        41895
+      ],
+      "last_center_nm": [
+        1282680,
+        671265
+      ],
+      "pitch_nm": [
+        520,
+        630
+      ],
+      "metal_width_nm": 290,
+      "cut_width_nm": 190,
+      "missing": 0,
+      "duplicates": 0,
+      "grid_sha256": "d120a47c753ebf8bf7f8786e0a495c48e8b515d89f773ce814b43ff7d610e731"
+    },
+    {
+      "path": "oasis/tt_um_polloxddd_omega_cmos5l.oas",
+      "sha256": "bdc025d0fad1c439b71cdf146bdfbd180410bdb98e7c5e06c9e211068af8e930",
+      "root": "tt_um_polloxddd_omega_cmos5l",
+      "standalone": false,
+      "bbox_nm": [
+        [
+          0,
+          0
+        ],
+        [
+          1289280,
+          710640
+        ]
+      ],
+      "cell_count": 73,
+      "pdk": "ihp-sg13cmos5l",
+      "rows_M3": 1000,
+      "columns_M4": 1000,
+      "unique_Via3_intersections": 1000000,
+      "feed_Via3": 16,
+      "first_center_nm": [
+        763200,
+        41895
+      ],
+      "last_center_nm": [
+        1282680,
+        671265
+      ],
+      "pitch_nm": [
+        520,
+        630
+      ],
+      "metal_width_nm": 290,
+      "cut_width_nm": 190,
+      "missing": 0,
+      "duplicates": 0,
+      "grid_sha256": "d120a47c753ebf8bf7f8786e0a495c48e8b515d89f773ce814b43ff7d610e731"
+    }
+  ]
+}

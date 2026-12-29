@@ -1,0 +1,309 @@
+{
+  "layout_sha256": "4809ef360c5fe0e65f9d5c4b601a6f7200e8ebff7d0f1902df1346d84d3250bd",
+  "spef_sha256": "1fe31e3369c93e4791d2f21a94b88a4dfb2d12aaf714d4adfaa835acf9d20e03",
+  "method": "21 independent ngspice-47 slow-MOS/nominal-diode PSP runs at 1.08 V, 125 C, 1 MHz (the official 5L diode library supplies only dio_tt). Numerical-only convergence retries use unchanged circuit and tolerances; per-bank solver and step are recorded. High and low test pulses. All selected receivers and FFs explicit. Common grid. Between selected routes use mutual SPEF capacitances. Outside the bank double coupling to ground. Disabled RX outputs grouped at 40 fF. Ideal rails and common clock. No process variation or package model.",
+  "archive": "One row per signal in the float32 values matrix. Time vector in seconds, float64. See wrdata in each deck for the exact signal order.",
+  "banks": 21,
+  "channels": 1000,
+  "captures": 2000,
+  "max_transition_ns": 2.5074,
+  "max_slew_ns": 1.4995142133150239,
+  "min_settled_before_clock_ns": 951.1490057119072,
+  "max_all_opposing_fF": 225.59797642,
+  "per_bank": [
+    {
+      "bank": 0,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 132,
+      "max_slew_ns": 1.4124518579174037,
+      "min_settled_before_clock_ns": 951.3377869686692,
+      "deck_sha256": "b04000c164b6fb0a17939dd443e1735659745f1bfb1ff5b9c2dbb6aa3f1a7a94",
+      "trace_sha256": "8b3024a96c96e19b49567a0101652fc3f824ffab81182f56c84b206e7b4da643"
+    },
+    {
+      "bank": 1,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 118,
+      "max_slew_ns": 0.6102788950613558,
+      "min_settled_before_clock_ns": 952.5607197360487,
+      "deck_sha256": "2aac8084be4dd8b63276d0b3b11b56b8163ee8901a049606b2f0faa25ec4789e",
+      "trace_sha256": "ec2276c13cf1068e13329746fb654faa078eadcaee7bfc7486e1fd38ec296ebd"
+    },
+    {
+      "bank": 2,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 106,
+      "max_slew_ns": 0.3520502830615442,
+      "min_settled_before_clock_ns": 953.1288488907694,
+      "deck_sha256": "3e4a8a48b8a14945d403ce57b997cb2662165598e3027585eab60aa92107faac",
+      "trace_sha256": "e955dd6cb7f383b1588563ce1d6050cb6e54f1f31be9dba5c70166d6a6f0498c"
+    },
+    {
+      "bank": 3,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 88,
+      "max_slew_ns": 0.39289578563511895,
+      "min_settled_before_clock_ns": 953.0558108865253,
+      "deck_sha256": "ae90b69015cd300652f49d3a77545f6b0bd5c8e3b78cd0f9dc6cb17e02876edb",
+      "trace_sha256": "60003e8dbd0d1096efb712bd0b25c5616ca80819d8da90689eb1522fb9f1b01f"
+    },
+    {
+      "bank": 4,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 94,
+      "max_slew_ns": 1.3924544762921869,
+      "min_settled_before_clock_ns": 951.2593203788956,
+      "deck_sha256": "444adaa064cf30287dcdece6f0dda2446b96457dbc9220ad00964c20f1ebc1fe",
+      "trace_sha256": "2274c63b69e4437135ecdfcab7355c56f9f5e774598b48d76328b2644af922d4"
+    },
+    {
+      "bank": 5,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 120,
+      "max_slew_ns": 1.3747138599956088,
+      "min_settled_before_clock_ns": 951.4299221823348,
+      "deck_sha256": "dda969cdd2b9d51081e4996fa05885f034e31dfdd8f8a9c637fbd9b97a824f8f",
+      "trace_sha256": "d47693e4375b627dbc84a27d07fd469e24b9b10aef97d4f98a6234c3c285cdd4"
+    },
+    {
+      "bank": 6,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 95,
+      "max_slew_ns": 1.4995142133150239,
+      "min_settled_before_clock_ns": 951.1490057119072,
+      "deck_sha256": "76d0e5ef9ff2d52cc0b4e66e78b8e89af073a4523d40fb60492b365fa3b9aa8f",
+      "trace_sha256": "421e3af53e57aaf2e07f8bf0d24bf2e87817ef5e22441604ebb5566ad7bb6578"
+    },
+    {
+      "bank": 7,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 108,
+      "max_slew_ns": 0.5850150634291822,
+      "min_settled_before_clock_ns": 952.657497491452,
+      "deck_sha256": "681f795fa2c8c7610567074decd149b2892f32f71773163155de32d4257085e0",
+      "trace_sha256": "fa83ca543e204cdf203cacc11a0c16a751349e8e29626dd95b934620fc98efc4"
+    },
+    {
+      "bank": 8,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 92,
+      "max_slew_ns": 0.6077683927730959,
+      "min_settled_before_clock_ns": 952.5348674957768,
+      "deck_sha256": "4f5802e014bd73cd41aac9522c1721a1721707a06b5bcc943dc1655b56bb36f1",
+      "trace_sha256": "5d224c9f1bc5fc2ef2b73221e6892f8a86fd83fd9452d22641c9b40e339285a7"
+    },
+    {
+      "bank": 9,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 78,
+      "max_slew_ns": 1.2272382485748494,
+      "min_settled_before_clock_ns": 951.2924998676499,
+      "deck_sha256": "486fd516d25a161cefaf504780cf3f3966709e639db2f8ffa33895cc117d5274",
+      "trace_sha256": "0c67364b84e2316768bec03c5f71bca74db53c1308aa8bf1f9e523937dfc6099"
+    },
+    {
+      "bank": 10,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 108,
+      "max_slew_ns": 1.0697161970260822,
+      "min_settled_before_clock_ns": 951.9100210275274,
+      "deck_sha256": "8f0bfff2ff5fb1c3d60ead5d1df8f39a1dcd3b76c956d9b33753605d748aa879",
+      "trace_sha256": "d08be7dee7a123fa184f2443098520870c3c18fbf88edd6b3cca4698c91c8c24"
+    },
+    {
+      "bank": 11,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 83,
+      "max_slew_ns": 0.8129241923340942,
+      "min_settled_before_clock_ns": 952.189846062769,
+      "deck_sha256": "861bf52c4baf427a8bc05b6ba25b28affda36f424a1c03e342f2f0778f128033",
+      "trace_sha256": "7eba7c44ca8f84a72aa28c2808b7f39237a23cb40c2c3732fc5477b9c50b8d61"
+    },
+    {
+      "bank": 12,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 93,
+      "max_slew_ns": 1.4011833979473067,
+      "min_settled_before_clock_ns": 951.219564767327,
+      "deck_sha256": "00783e56d890ec29bd3485768932337befffb0f183edccaadd2fcae3a6efe496",
+      "trace_sha256": "5f3d12f5c2bc7bc522f7ed95b6ba7cabdb7391519ef791ee23f7ec5c197f9fd3"
+    },
+    {
+      "bank": 13,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 88,
+      "max_slew_ns": 0.8836175811375142,
+      "min_settled_before_clock_ns": 952.0342543524312,
+      "deck_sha256": "06d034eeda8020a9c540bbf9488999ec94cfc7667066f10a14bde632cd7c3b37",
+      "trace_sha256": "576143b34770ea9f512062e09cda424f679a5a6ca5d2f8f0a656bbe1fda592b7"
+    },
+    {
+      "bank": 14,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 95,
+      "max_slew_ns": 0.768830092190683,
+      "min_settled_before_clock_ns": 952.4388133345728,
+      "deck_sha256": "6eca71e144a0c8d1e1085da4699440184cf0db18ca7b2ff8410c89b71fe51b9f",
+      "trace_sha256": "f231a0823be378d87d24211457393d47228d56dc27e58ce680094deaa6d0caa3"
+    },
+    {
+      "bank": 15,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 84,
+      "max_slew_ns": 0.5028314147286892,
+      "min_settled_before_clock_ns": 952.8126819855461,
+      "deck_sha256": "18812d7b94ba134a907875eba700b343359c31fe8eca7e15ac4069a4bbc8bf1c",
+      "trace_sha256": "909789f3803c1d9b8df5847928e45cc11aa88ed8d7a6e5188fdd3f632085534a"
+    },
+    {
+      "bank": 16,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 116,
+      "max_slew_ns": 1.038397782697757,
+      "min_settled_before_clock_ns": 951.8141937321843,
+      "deck_sha256": "d7b75b561b54b7bb905cc4c3a4e52428c5fb3b49f4cb1c625eca397a0478cb80",
+      "trace_sha256": "25c6926397bcb0f61998cc6ba50446d6f69de8b029c5cd1dc2301ca73a040ac8"
+    },
+    {
+      "bank": 17,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 79,
+      "max_slew_ns": 0.632377221908655,
+      "min_settled_before_clock_ns": 952.5748838596219,
+      "deck_sha256": "5dfa5cfc95070b575fd92dec1565acd9478af1a47eae73bef502833b0e2b9370",
+      "trace_sha256": "2f579075628f9d2b40493cdff8fe1dcc4b145a3222744ddb2047cbf668179f29"
+    },
+    {
+      "bank": 18,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 98,
+      "max_slew_ns": 0.38916276710915554,
+      "min_settled_before_clock_ns": 953.0677442771175,
+      "deck_sha256": "396e3bb3a600509acef54cb863fee2032018154d08596b00391c02f4cde03816",
+      "trace_sha256": "1b23b3a0cc0cfd2dd0a7be2e6b1b02933b443eab076a18c7c04288ae6c8032c1"
+    },
+    {
+      "bank": 19,
+      "captures": 96,
+      "solver": [
+        "sparse",
+        "8n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 108,
+      "max_slew_ns": 0.3968840149245807,
+      "min_settled_before_clock_ns": 952.9856282162527,
+      "deck_sha256": "7b0f303d2a8115a99fe4babbc8dc02eb4ab3657f16664be482b735496d30d9f9",
+      "trace_sha256": "0f4408d00fefe9493a1393f5e0f02811bc89efc6c51f4f47437309e40c195ec1"
+    },
+    {
+      "bank": 20,
+      "captures": 80,
+      "solver": [
+        "sparse",
+        "2n"
+      ],
+      "simulator": "ngspice-47",
+      "driver_pairs": 131,
+      "max_slew_ns": 1.3988904500849912,
+      "min_settled_before_clock_ns": 951.1826501800315,
+      "deck_sha256": "d9b82c20a00b6f25a035c9fa78d223f23a85aeb617ec5939b676b052645e2dcb",
+      "trace_sha256": "7f67e0ba999c3148b34bc45706cbc79754b7adbc9fb04f5128922f6d28955f5c"
+    }
+  ]
+}

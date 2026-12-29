@@ -1,0 +1,82 @@
+2026-12-29 04:25:35 +0000: Memory Usage (435884K) : Starting running IHP-SG13CMOS5L Klayout DRC antenna runset on /home/runner/work/OMEGA-ULTRA-INFINITY-SG13CMOS5L/OMEGA-ULTRA-INFINITY-SG13CMOS5L/gds/tt_um_polloxddd_omega_cmos5l.gds
+2026-12-29 04:25:35 +0000: Memory Usage (435884K) : Ruby Version for klayout: 3.2.3
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : Loading database to memory is complete.
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : IHP-SG13CMOS5L Klayout DRC antenna runset output at: /home/runner/work/OMEGA-ULTRA-INFINITY-SG13CMOS5L/OMEGA-ULTRA-INFINITY-SG13CMOS5L/build/signoff/antenna.lyrdb
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : Evaluate switches.
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : KLayout will use 3 thread(s) in tiling mode.
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : deep mode is enabled for antenna table.
+2026-12-29 04:25:35 +0000: Memory Usage (455160K) : Read in polygons from layers.
+2026-12-29 04:25:36 +0000: Memory Usage (464312K) : activ_drw has 210669 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (464312K) : gatpoly_drw has 238485 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (464568K) : cont_drw has 1489403 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (464568K) : nsd_block has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (464568K) : metal1_drw has 507660 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (466488K) : metal2_drw has 267774 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (466488K) : psd_drw has 95473 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (466488K) : digisub_drw has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (466488K) : via1_drw has 87361 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (466488K) : via2_drw has 81135 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : metal3_drw has 151539 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : nwell_drw has 47640 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : nbulay_drw has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : pwell_block has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : via3_drw has 1030238 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : metal4_drw has 31607 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : topvia1_drw has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : topmetal1_drw has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : recog_diode has 2038 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469688K) : recog_esd has 0 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469816K) : text_drw has 2038 polygons
+2026-12-29 04:25:36 +0000: Memory Usage (469816K) : Total no. of polygons in the design is 4243060
+2026-12-29 04:25:36 +0000: Memory Usage (469816K) : Loaded TECH DRC rules values from /home/runner/work/OMEGA-ULTRA-INFINITY-SG13CMOS5L/OMEGA-ULTRA-INFINITY-SG13CMOS5L/pdk/ihp-sg13cmos5l/libs.tech/klayout/python/sg13cmos5l_pycell_lib/sg13cmos5l_tech_mod.json
+2026-12-29 04:25:36 +0000: Memory Usage (469816K) : Loaded default DRC rules values from /home/runner/work/OMEGA-ULTRA-INFINITY-SG13CMOS5L/OMEGA-ULTRA-INFINITY-SG13CMOS5L/pdk/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/rule_decks/sg13cmos5l_tech_default.json
+2026-12-29 04:25:37 +0000: Memory Usage (467856K) : Total area of the design is 916213.9391999999 um^2.
+2026-12-29 04:25:37 +0000: Memory Usage (467856K) : The design dimensions are 1289.28 um * 710.64 um.
+2026-12-29 04:25:37 +0000: Memory Usage (467856K) : Starting general IHP-SG13CMOS5L derivations.
+2026-12-29 04:25:41 +0000: Memory Usage (566188K) : Starting IHP-SG13CMOS5L DRC rules.
+2026-12-29 04:25:41 +0000: Memory Usage (566188K) : Starting 7.1 Antenna Rules table
+2026-12-29 04:25:41 +0000: Memory Usage (566316K) : Executing rule Ant.a
+2026-12-29 04:25:42 +0000: Memory Usage (614700K) : Executing rule Ant.c
+2026-12-29 04:25:42 +0000: Memory Usage (614700K) : Starting cumulative antenna ratio calculations
+2026-12-29 04:25:42 +0000: Memory Usage (614700K) : Evaluating metal1_drw ratio
+2026-12-29 04:25:45 +0000: Memory Usage (703404K) : Evaluating via1_drw ratio
+2026-12-29 04:25:48 +0000: Memory Usage (712108K) : Evaluating metal2_drw ratio
+2026-12-29 04:25:53 +0000: Memory Usage (777388K) : Evaluating via2_drw ratio
+2026-12-29 04:25:57 +0000: Memory Usage (779544K) : Evaluating metal3_drw ratio
+2026-12-29 04:26:03 +0000: Memory Usage (809112K) : Evaluating via3_drw ratio
+2026-12-29 04:26:15 +0000: Memory Usage (1423060K) : Evaluating metal4_drw ratio
+2026-12-29 04:26:31 +0000: Memory Usage (1460980K) : Evaluating topvia1_drw ratio
+2026-12-29 04:26:48 +0000: Memory Usage (1487348K) : Evaluating topmetal1_drw ratio
+2026-12-29 04:27:04 +0000: Memory Usage (1500924K) : Evaluating diode presence
+2026-12-29 04:27:05 +0000: Memory Usage (1503868K) : Creating base layer with all individual ratios and diode flag
+2026-12-29 04:27:12 +0000: Memory Usage (1803340K) : Executing rules Ant.b and Ant.e
+2026-12-29 04:27:12 +0000: Memory Usage (1803340K) : Executing Ant.b_Metal1
+2026-12-29 04:27:12 +0000: Memory Usage (1803340K) : Executing Ant.e_Metal1
+2026-12-29 04:27:13 +0000: Memory Usage (1803340K) : Evaluating cumulative ratio after Metal2
+2026-12-29 04:27:13 +0000: Memory Usage (1803340K) : Executing Ant.b_Metal2
+2026-12-29 04:27:14 +0000: Memory Usage (1803340K) : Executing Ant.e_Metal2
+2026-12-29 04:27:14 +0000: Memory Usage (1803340K) : Evaluating cumulative ratio after Metal3
+2026-12-29 04:27:15 +0000: Memory Usage (1803340K) : Executing Ant.b_Metal3
+2026-12-29 04:27:15 +0000: Memory Usage (1803340K) : Executing Ant.e_Metal3
+2026-12-29 04:27:15 +0000: Memory Usage (1803340K) : Evaluating cumulative ratio after Metal4
+2026-12-29 04:27:16 +0000: Memory Usage (1803980K) : Executing Ant.b_Metal4
+2026-12-29 04:27:16 +0000: Memory Usage (1803980K) : Executing Ant.e_Metal4
+2026-12-29 04:27:16 +0000: Memory Usage (1803980K) : Evaluating cumulative ratio after TopMetal1
+2026-12-29 04:27:16 +0000: Memory Usage (1803980K) : Executing Ant.b_TopMetal1
+2026-12-29 04:27:17 +0000: Memory Usage (1803980K) : Executing Ant.e_TopMetal1
+2026-12-29 04:27:17 +0000: Memory Usage (1803980K) : Executing rules Ant.d and Ant.f
+2026-12-29 04:27:17 +0000: Memory Usage (1803980K) : Evaluating cumulative ratio after Via1
+2026-12-29 04:27:17 +0000: Memory Usage (1815372K) : Executing Ant.d_Via1
+2026-12-29 04:27:17 +0000: Memory Usage (1818572K) : Executing Ant.f_Via1
+2026-12-29 04:27:17 +0000: Memory Usage (1818572K) : Evaluating cumulative ratio after Via2
+2026-12-29 04:27:18 +0000: Memory Usage (1899340K) : Executing Ant.d_Via2
+2026-12-29 04:27:18 +0000: Memory Usage (1902540K) : Executing Ant.f_Via2
+2026-12-29 04:27:18 +0000: Memory Usage (1902540K) : Evaluating cumulative ratio after Via3
+2026-12-29 04:27:19 +0000: Memory Usage (1988044K) : Executing Ant.d_Via3
+2026-12-29 04:27:19 +0000: Memory Usage (1991244K) : Executing Ant.f_Via3
+2026-12-29 04:27:19 +0000: Memory Usage (1991244K) : Evaluating cumulative ratio after TopVia1
+2026-12-29 04:27:20 +0000: Memory Usage (2080588K) : Executing Ant.d_TopVia1
+2026-12-29 04:27:20 +0000: Memory Usage (2083788K) : Executing Ant.f_TopVia1
+2026-12-29 04:27:20 +0000: Memory Usage (2083788K) : Executing rule Ant.g
+2026-12-29 04:27:22 +0000: Memory Usage (2094668K) : Executing rule Ant.h
+2026-12-29 04:27:22 +0000: Memory Usage (2094668K) : Executing rule Ant.i

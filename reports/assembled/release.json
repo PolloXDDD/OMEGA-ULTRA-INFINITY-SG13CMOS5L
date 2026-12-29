@@ -1,0 +1,14 @@
+{
+  "source_revision": "55b92dc757fa9589b534895dc050d037aa88d270",
+  "source_run": 52446165883,
+  "gds_sha256": "4809ef360c5fe0e65f9d5c4b601a6f7200e8ebff7d0f1902df1346d84d3250bd",
+  "packaged_oas_sha256": "bec3cd2a2b8b44907964c2fe23172d7e2a46981a4e86eb58153a88774b741208",
+  "render_artifact_sha256": "8fe2463edf6c83cd3d430640f51908f5369798ac3fd31b914db4cad69af2e4fe",
+  "readme_preview_sha256": "51ebebefdc79c08d241d30f5f3a75ee374cf26ae2dced4946d40d4dbec3ccc24",
+  "verified_banks": 21,
+  "verified_captures": 2000,
+  "max_slew_ns": 1.4995142133150239,
+  "max_transition_ns": 2.5074,
+  "min_settled_before_clock_ns": 951.1490057119072,
+  "scope": "Engineering candidate; final die fill, integration, EM/IR, silicon performance not qualified."
+}

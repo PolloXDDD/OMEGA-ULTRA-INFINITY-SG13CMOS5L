@@ -1,0 +1,10 @@
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : [schematic_netlist] make_top_level_pins: SKIPPED
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : [schematic_netlist] combine_devices: SKIPPED
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : [schematic_netlist] purge: SKIPPED
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : Starting SG13CMOS5L LVS Comparison in strict port mode.
+2026-12-29 04:29:29 +0000: Memory Usage (2478800K) : flag_missing_ports enabled: missing/mislabeled top-level ports are treated as errors.
+2026-12-29 04:29:32 +0000: Memory Usage (2478928K) : ==========================================
+2026-12-29 04:29:32 +0000: Memory Usage (2478928K) : INFO : Congratulations! Netlists match.
+2026-12-29 04:29:32 +0000: Memory Usage (2478928K) : ==========================================
+2026-12-29 04:29:32 +0000: Memory Usage (2478928K) : LVS Total Run time 230.045440 seconds

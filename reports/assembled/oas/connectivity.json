@@ -1,0 +1,30 @@
+{
+  "input": "oasis/tt_um_polloxddd_omega_cmos5l.oas",
+  "sha256": "bdc025d0fad1c439b71cdf146bdfbd180410bdb98e7c5e06c9e211068af8e930",
+  "extractor": "KLayout 0.30.14 LayoutToNetlist, polygons only",
+  "probes": 20390,
+  "root": "tt_um_polloxddd_omega_cmos5l",
+  "front_end_only": false,
+  "distinct_PD_and_grid": true,
+  "external_pin_count": 45,
+  "straps": 29,
+  "mesh_on_external_pin": false,
+  "grounded_M2_fingers": 213,
+  "components_local_ids": {
+    "mesh": "OMEGA_FRONTEND:$I1",
+    "VDPWR": "tt_um_polloxddd_omega_cmos5l:$29",
+    "VGND": "tt_um_polloxddd_omega_cmos5l:$30"
+  },
+  "exciter_count": 1,
+  "pickup_stacks": 16,
+  "connected_feed_vias": 16,
+  "unique_row_receiver_paths": 1000,
+  "distinct_Y": 1000,
+  "connected_gate_crossings": 2000,
+  "bank_nets": 21,
+  "local_select_buffers": 126,
+  "protected_taps": 1000,
+  "verified_distinct_sampling_flops": 1000,
+  "paths_with_buffers": 0,
+  "max_buffers": 0
+}
