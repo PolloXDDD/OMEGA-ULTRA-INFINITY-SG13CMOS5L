@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "rtl_cases": [
+    {
+      "name": "sat",
+      "mode": "exact",
+      "variables": 3,
+      "clauses": 2,
+      "tokens": 8,
+      "cycles": 174,
+      "result": "SAT"
+    },
+    {
+      "name": "unsat",
+      "mode": "exact",
+      "variables": 1,
+      "clauses": 2,
+      "tokens": 4,
+      "cycles": 141,
+      "result": "UNSAT"
+    },
+    {
+      "name": "empty_formula",
+      "mode": "exact",
+      "variables": 0,
+      "clauses": 0,
+      "tokens": 1,
+      "cycles": 5,
+      "result": "SAT"
+    },
+    {
+      "name": "empty_clause",
+      "mode": "exact",
+      "variables": 0,
+      "clauses": 1,
+      "tokens": 1,
+      "cycles": 5,
+      "result": "UNSAT"
+    },
+    {
+      "name": "candidate_pass",
+      "mode": "stream",
+      "variables": 2,
+      "clauses": 2,
+      "tokens": 6,
+      "cycles": 135,
+      "result": "SAT"
+    },
+    {
+      "name": "candidate_fail",
+      "mode": "stream",
+      "variables": 2,
+      "clauses": 2,
+      "tokens": 6,
+      "cycles": 133,
+      "result": "UNKNOWN"
+    },
+    {
+      "name": "sparse_ids",
+      "mode": "exact",
+      "variables": 2,
+      "clauses": 2,
+      "tokens": 4,
+      "cycles": 153,
+      "result": "SAT"
+    },
+    {
+      "name": "long_wide_stream",
+      "mode": "stream",
+      "variables": 2000,
+      "clauses": 10001,
+      "tokens": 33999,
+      "cycles": 36252,
+      "result": "SAT"
+    },
+    {
+      "name": "page_boundary_failure",
+      "mode": "stream",
+      "variables": 2000,
+      "clauses": 2,
+      "tokens": 4003,
+      "cycles": 4256,
+      "result": "UNKNOWN"
+    }
+  ],
+  "malformed_inputs_rejected": 5,
+  "simulated_clock_edges": 41284,
+  "million_clause_compiler_tokens": 1999999,
+  "usb": "raw REPL framing emulated; physical USB not tested",
+  "rtl_sha256": "85ae6893a338716f12c97e0eaaf51a60fb57582fafaad10b2aa9d556abb0a0e5",
+  "link_testbench_sha256": "89b404cebc2660918aa3d599dfc4d806da13dbb8350fb8a9afcda861b3cc1a29",
+  "simulator_version": "Icarus Verilog 12.0 (stable)",
+  "source_revision": "5dddf7c0e5441c1dfa4bbe667bb4c56c62746d6e"
+}

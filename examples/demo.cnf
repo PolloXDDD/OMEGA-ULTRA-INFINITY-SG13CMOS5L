@@ -1,0 +1,4 @@
+c SAT exactly when x1 and x2 are true
+p cnf 2 2
+1 -2 0
+2 0

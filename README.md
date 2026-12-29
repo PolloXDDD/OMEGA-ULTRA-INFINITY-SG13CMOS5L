@@ -24,3 +24,7 @@ The workflow synthesizes and routes the digital block again in SG13CMOS5L, assem
 [Official Tiny Tapeout GDS viewer (after deployment)](https://polloxddd.github.io/OMEGA-ULTRA-INFINITY-SG13CMOS5L/) · [Digital protocol](docs/PROTOCOL.md) · [Reproduction guide](docs/REPRODUCE.md) · [TT IHP analog template](https://github.com/TinyTapeout/ttihp-analog-template) · [IHP PDK](https://github.com/IHP-GmbH/IHP-Open-PDK)
 
 The earlier SG13G2 design is retained in its [separate repository](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY/tree/136cf98d30b23dce207f3487390218b3e96d45f0). Its mask and electrical test results do not qualify this new process.
+
+## Computer-to-chip USB interface
+
+[DIMACS CNF loader, pin map, USB connection and RTL test guide](docs/USB_DIMACS.md) · [Python host program](host/omega_dimacs.py) · [End-to-end RTL simulation results](host/test-results.json).
