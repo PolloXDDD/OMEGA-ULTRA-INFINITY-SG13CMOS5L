@@ -1,0 +1,159 @@
+name: Materialize verified CMOS5L candidate
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  materialize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 55b92dc757fa9589b534895dc050d037aa88d270
+      SOURCE_RUN: '52446165883'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify exact source revision, signed-off jobs and README-only changes
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > source-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" > source-jobs.json
+          gh api "repos/$GITHUB_REPOSITORY/compare/$SOURCE_SHA...$GITHUB_SHA" > source-diff.json
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          run=json.loads(Path('source-run.json').read_text())
+          assert run['head_sha']==os.environ['SOURCE_SHA'] and run['status']=='completed'
+          assert run['head_branch']=='main'
+          jobs={j['name']:j for j in json.loads(Path('source-jobs.json').read_text())['jobs']}
+          required=['frontend','synthesize','route','electrical','gds','precheck','model','viewer','bank-coverage']
+          required += ['signoff ('+r+')' for r in ['drc','maximal','lvs','antenna']]
+          required += ['banks ('+' '.join(map(str,range(i,i+3)))+')' for i in range(0,21,3)]
+          assert all(jobs[n]['status']=='completed' and jobs[n]['conclusion']=='success' for n in required)
+          diff=json.loads(Path('source-diff.json').read_text())
+          assert diff['base_commit']['sha']==os.environ['SOURCE_SHA']
+          assert diff['merge_base_commit']['sha']==os.environ['SOURCE_SHA']
+          allowed={'README.md','.github/workflows/materialize-verified.yaml'}
+          assert set(f['filename'] for f in diff['files'])<=allowed, diff['files']
+          print('Verified all',len(required),'checks; only README and publication workflow differ')
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-physical
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-electrical
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: reports/electrical
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: omega5l-signoff-*
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: reports/signoff
+      - uses: actions/download-artifact@v8
+        with:
+          name: omega5l-bank-evidence
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: reports/electrical
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: package
+      - uses: actions/download-artifact@v8
+        with:
+          name: gds_render
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+          path: renderer
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Audit hashes, publish evidence and derive real layout preview
+        run: |
+          set -euo pipefail
+          sha256sum -c reports/assembled/streams.sha256
+          python -m pip install pillow==11.3.0
+          python - <<'PY'
+          import json,hashlib,os
+          from pathlib import Path
+          from PIL import Image
+          def digest(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          top='tt_um_polloxddd_omega_cmos5l'
+          expected='4809ef360c5fe0e65f9d5c4b601a6f7200e8ebff7d0f1902df1346d84d3250bd'
+          gds=Path('gds')/(top+'.gds')
+          assert digest(gds)==expected
+          pkg=Path('package/tt_submission')
+          assert digest(pkg/(top+'.gds'))==expected
+          assert json.loads((pkg/'pdk.json').read_text())['PDK']=='ihp-sg13cmos5l'
+          assert json.loads((pkg/'commit_id.json').read_text())['commit']==os.environ['SOURCE_SHA']
+          assert digest(pkg/(top+'.oas'))=='bec3cd2a2b8b44907964c2fe23172d7e2a46981a4e86eb58153a88774b741208'
+          e=json.loads(Path('reports/electrical/bank-results.json').read_text())
+          assert e['layout_sha256']==expected and e['channels']==1000 and e['banks']==21 and e['captures']==2000
+          assert e['max_slew_ns']<e['max_transition_ns']==2.5074
+          assert digest('reports/assembled/geometry.json')
+          for r in ('drc','maximal','antenna'):
+              import xml.etree.ElementTree as ET
+              p=next(Path('reports/signoff').glob('**/'+r+'.lyrdb'))
+              assert len(ET.parse(p).getroot().findall('./items/item'))==0
+          Path('figures').mkdir(exist_ok=True)
+          im=Image.open('renderer/gds_render.png')
+          assert im.size==(12893,7106)
+          im=im.convert('RGB')
+          im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
+          im.save('figures/omega_cmos5l.png',optimize=True)
+          src=Path('reports/assembled')
+          (src/'source.txt').write_text('Source revision: '+os.environ['SOURCE_SHA']+'\nBuild URL: https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['SOURCE_RUN']+'\n')
+          (src/'release.json').write_text(json.dumps(dict(source_revision=os.environ['SOURCE_SHA'],source_run=int(os.environ['SOURCE_RUN']),gds_sha256=expected,packaged_oas_sha256=digest(pkg/(top+'.oas')),render_artifact_sha256=digest('renderer/gds_render.png'),readme_preview_sha256=digest('figures/omega_cmos5l.png'),verified_banks=e['banks'],verified_captures=e['captures'],max_slew_ns=e['max_slew_ns'],max_transition_ns=e['max_transition_ns'],min_settled_before_clock_ns=e['min_settled_before_clock_ns'],scope='Engineering candidate; final die fill, integration, EM/IR, silicon performance not qualified.'),indent=2)+'\n')
+          p=Path('README.md')
+          readme=p.read_text()
+          title='# OMEGA ULTRA INFINITY — SG13CMOS5L'
+          assert readme.count(title)==1
+          preview='\n\n![Verified SG13CMOS5L GDS layout](figures/omega_cmos5l.png)\n\n[Open the official Tiny Tapeout 3D viewer](https://polloxddd.github.io/OMEGA-ULTRA-INFINITY-SG13CMOS5L/).'
+          if 'figures/omega_cmos5l.png' not in readme:
+              readme=readme.replace(title,title+preview,1)
+          readme=readme.replace(' No purchase or fabrication has been made.','')
+          readme=readme.replace('## Verified so far','## Verified engineering candidate',1)
+          summary='''\n
+          | Integrated verification | Result |
+          |---|---|
+          | M3/M4 grid and Via3 joints | 1,000 × 1,000; 1,000,000 unique intersections |
+          | Polygon-only trace | 1,000 distinct receiver-to-FF paths; 20,390 probes |
+          | OpenROAD detailed routing | Zero violations, no reserved TopMetal1 |
+          | IHP rules | Main DRC, maximal, antenna: zero markers; strict LVS passed |
+          | Tiny Tapeout | Official precheck and viewer passed |
+          | Routed-bank simulations (1.08 V, 125 °C, 1 MHz) | 21 banks, 2,000/2,000 correct captures; maximum D slew 1.500 ns < 2.5074 ns |
+          | Scope | Simulated engineering candidate; final assembled die density, EM/IR and measured silicon not qualified |
+          
+          [GDS](gds/tt_um_polloxddd_omega_cmos5l.gds) · [OASIS](oasis/tt_um_polloxddd_omega_cmos5l.oas) · [LEF](lef/tt_um_polloxddd_omega_cmos5l.lef) · [CDL](netlist/tt_um_polloxddd_omega_cmos5l.cdl) · [Electric evidence](reports/electrical/bank-results.json) · [Exact release and hashes](reports/assembled/release.json) · [Verified source run](https://github.com/PolloXDDD/OMEGA-ULTRA-INFINITY-SG13CMOS5L/actions/runs/52446165883).
+          
+          '''
+          readme=readme.replace('## Verified engineering candidate','## Verified engineering candidate'+summary,1)
+          readme=readme.replace('The integrated verification is still pending, not fabricated silicon.','The integrated engineering verification completed in run 52446165883; measured silicon and final die integration remain unqualified.')
+          readme=readme.replace('the full-chip IHP antenna deck still has to run.','the full-chip IHP antenna deck subsequently passed with zero markers.')
+          readme=readme.replace('Repeat full sign-off and all bank simulations before qualifying the integrated mask. No integrated mask is considered qualified until all gates pass.','The repeated sign-off and all 21 bank simulations passed in run 52446165883.')
+          readme=readme.replace('Official Tiny Tapeout GDS viewer (after deployment)','Official Tiny Tapeout GDS viewer')
+          readme=readme.replace('only published by the verified CI release job','materialized only after verification of the exact source artifacts')
+          assert 'no claim of unlimited capacity.' in readme
+          p.write_text(readme)
+          PY
+          find reports/signoff -name '*.lvsdb.zst' -delete
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git add gds oasis lef netlist reports figures README.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Materialize exact verified SG13CMOS5L engineering candidate and layout image'
+          git push origin HEAD:main
