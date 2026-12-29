@@ -9,7 +9,7 @@
 - SG13CMOS5L 130 nm, 6 x 4 tiles (1,289.28 x 710.64 um), zero external analog user pins.
 - One million actual Via3 intersections on 1,000 M3 rows and 1,000 M4 columns, with 16 separate driver feed cuts. M3/M4 conductor widths 290 nm; X/Y pitch 520/630 nm; 190 nm cuts. The 5L process lacks Metal5, and Tiny Tapeout reserves TopMetal1 for integration.
 - Measured CMOS receiver and driver layouts derived from the **5L** PDK masters, with 1,000 protected row detectors, 126 select buffers and 21 banks. Unlike the previous build, the conventional PDN uses Metal4 power pins and no TopMetal1 drawing. The analog block is physically separate from the digital route.
-- Original bounded Circuit-SAT RTL is retained unchanged, except integration module name; no claim of unlimited capacity or SAT speedup.
+- Original bounded Circuit-SAT RTL is retained unchanged, except integration module name; no claim of unlimited capacity.
 
 ## Verified so far
 
